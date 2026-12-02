@@ -81,5 +81,5 @@ fun SongListScreen(
 val sampleSong = listOf(
     Song(id = 1, title = "In the end", artist = "LINKIN PARK", album = "Hybrid Theory"),
     Song(id = 2, title = "Hot Dog", artist = "Limp Bizkit", album = "Chocolate Starfish And The Hot Dog Flavored Water"),
-    Song(id = 1, title = "The House Jack Built (Remastered)", artist = "Metallica", album = "Load (Remastered)")
+    Song(id = 3, title = "The House Jack Built (Remastered)", artist = "Metallica", album = "Load (Remastered)")
 )

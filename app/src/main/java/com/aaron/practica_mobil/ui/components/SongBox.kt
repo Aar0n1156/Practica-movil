@@ -111,7 +111,7 @@ fun SongBoxPreview() {
             artist = "Metallica",
             album = "Load (Remastered)"
         ),
-        isPlaying = true,
+        isPlaying = false,
         onClick = {}
     )
 }

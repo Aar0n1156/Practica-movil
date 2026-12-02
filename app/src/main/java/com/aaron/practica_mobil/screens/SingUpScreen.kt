@@ -35,6 +35,7 @@ import com.aaron.practica_mobil.ui.theme.Practica_MobilTheme
 @Composable
 fun SignUpScreen(navController: NavController){
 
+
     var nombre by remember { mutableStateOf("") }
     var pass by remember { mutableStateOf("") }
     var passconf by remember { mutableStateOf("") }
