@@ -1,7 +1,9 @@
 package com.aaron.practica_mobil.screens
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -14,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
@@ -28,65 +31,77 @@ import com.aaron.practica_mobil.R
 
 @Composable
 fun WellcomeScreen(navController: NavController){
-    Column (modifier = Modifier
-        .fillMaxSize()
-        .padding(16.dp).statusBarsPadding(),
-        Arrangement.Top,
-        Alignment.CenterHorizontally) {
-
+    Box(modifier = Modifier.fillMaxSize()){
         Image(
-            painter = painterResource(id = R.drawable.perfil2),
-            contentDescription = "Foto de perfil",
-            modifier = Modifier.size(150.dp)
+            painter = painterResource(id = R.drawable.fondo),
+            contentDescription = "Fondo",
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize()
         )
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(16.dp)
+                .statusBarsPadding(),
+            Arrangement.Top,
+            Alignment.CenterHorizontally
+            
+        ) {
+           
 
-       Column (modifier = Modifier
-           .fillMaxSize()
-           .padding(16.dp),
-           Arrangement.Top,
-           Alignment.CenterHorizontally) {
-           Text(text = "Bienvenido",
-               textAlign = TextAlign.Center,
-               fontStyle = FontStyle.Normal,
-               fontFamily = FontFamily.Cursive,
-               fontSize = 32.sp
-           )
-
-           Text(
-           text = "Inicie sesion o Cree una nueva cuenta",
-               textAlign = TextAlign.Center
-           )
-
-
-           Button(
-               onClick = {
-                   navController.navigate("signup")
-               },
-               enabled = true,
-               colors = ButtonDefaults.buttonColors(
-                   containerColor = Color(0xFF00695C),
-                   contentColor = Color.White
-               )
-           ) {
-               Text("Crear cuenta")
-           }
-
-           Button(
-               onClick = {
-                   navController.navigate("login")
-               },
-               enabled = true,
-               colors = ButtonDefaults.buttonColors(
-                   containerColor = Color(0xFF4CAF50),
-                   contentColor = Color.White
-               )
-           ) {
-               Text("Iniciar Sesion")
+            Column (modifier = Modifier
+                .fillMaxSize()
+                .padding(16.dp),
+                Arrangement.Center,
+                Alignment.CenterHorizontally
+            ) {
+                
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .size(width = 300.dp, height = 80.dp)
+                        .clickable{ navController.navigate("signup")}
+                    
+                ){
+                    Image(
+                        painter = painterResource(id = R.drawable.littlebutton),
+                        contentDescription = null,
+                        contentScale = ContentScale.FillBounds,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                    Text(
+                        text = "Crear Cuenta",
+                        color = Color.Blue
+                    )
+                }
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .size(width = 300.dp, height = 80.dp)
+                        .clickable{ navController.navigate("login")}
+                ){
+                    Image(
+                        painter = painterResource(id = R.drawable.littlebutton),
+                        contentDescription = null,
+                        contentScale = ContentScale.FillBounds,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                    Text(
+                        text = "Iniciar Sesión",
+                        color = Color.Blue
+                    )
+                    
+                    
+                }
+                
+        }
+        
+    }
+           
            }
 
        }
-    }
-}
+    
 
 @Preview(showBackground = true)
 @Composable

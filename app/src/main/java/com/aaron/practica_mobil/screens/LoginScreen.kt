@@ -108,7 +108,7 @@ fun LoginScreen(navController: NavController){
                 },
                 enabled = true,
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFFC62828),
+                    containerColor = Color(0xFF90C7F5),
                     contentColor = Color.White
                 )
             ) {
