@@ -7,7 +7,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
-class UserViewModel : ViewModel(){
+class SongViewModel : ViewModel(){
     private val _uiState = MutableStateFlow<UiState>(UiState.Loading)
     val uiState: StateFlow<UiState> = _uiState
 
@@ -15,7 +15,7 @@ class UserViewModel : ViewModel(){
         fetchSongs()
     }
 
-    private fun fetchSongs() {
+    fun fetchSongs() {
         viewModelScope.launch {
             _uiState.value = UiState.Loading
             try {

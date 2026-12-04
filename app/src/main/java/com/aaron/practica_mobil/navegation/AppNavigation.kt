@@ -1,6 +1,7 @@
 package com.aaron.practica_mobil.navegation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.navigation.NavType
@@ -13,17 +14,24 @@ import com.aaron.practica_mobil.screens.MainScreen
 import com.aaron.practica_mobil.screens.PermissionScreen
 import com.aaron.practica_mobil.screens.SignUpScreen
 import com.aaron.practica_mobil.screens.WellcomeScreen
-import com.aaron.practica_mobil.screens.sampleSong
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import com.aaron.practica_mobil.screens.SongListScreen
 import com.aaron.practica_mobil.ui.screens.PlayerScreen
+import com.aaron.practica_mobil.ui.songlist.SongViewModel
+import com.aaron.practica_mobil.ui.songlist.UiState
 
 @Composable
-fun AppNavigation() {
+fun AppNavigation(
+    songViewModel: SongViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
+) {
     val navController = rememberNavController()
 
-    val songs = sampleSong
+    val uiState by songViewModel.uiState.collectAsState()
+    val songs = when (val state = uiState){
+        is UiState.Success -> state.song
+        else -> emptyList()
+    }
     var currentSongId by remember { mutableStateOf<Int?>(songs.firstOrNull()?.id) }
     var isPlaying by remember { mutableStateOf(false) }
     var progress by remember { mutableStateOf(0) }
@@ -58,7 +66,6 @@ fun AppNavigation() {
         }
         composable(route = "song_list"){
             SongListScreen(
-                songs = songs,
                 currentSongId = currentSongId,
                 onSongClick = { song ->
                     currentSongId = song.id

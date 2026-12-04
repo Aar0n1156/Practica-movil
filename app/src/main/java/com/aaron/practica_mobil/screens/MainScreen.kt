@@ -22,8 +22,8 @@ import com.aaron.practica_mobil.ui.theme.Practica_MobilTheme
 @Composable
 fun MainScreen(
     navController: NavController,
-    featuredSongs: List<Song> = sampleSong.take(2),
-    recentSongs: List<Song> = sampleSong,
+    featuredSongs: List<Song> = emptyList(),
+    recentSongs: List<Song> = emptyList(),
     currentSongId: Int? = null,
     onSongSelected: (Song) -> Unit = {},
     modifier: Modifier = Modifier

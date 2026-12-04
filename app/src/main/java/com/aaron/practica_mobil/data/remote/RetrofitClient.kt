@@ -2,10 +2,9 @@ package com.aaron.practica_mobil.data.remote
 
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
-import retrofit2.create
 
 object RetrofitClient{
-    private const val BASE_URL = "https://song-api-1jlh.onrender.com"
+    private const val BASE_URL = "http://192.168.100.91:3000/"
 
     val apiService: ApiService by lazy {
         Retrofit.Builder()
