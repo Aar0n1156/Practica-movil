@@ -193,7 +193,9 @@ fun LoginScreen(navController: NavController) {
             Spacer(modifier = Modifier.height(166.dp))
 
             Text(
-                text = "No tienes cuenta?, cree una nueva"
+                text = "No tienes cuenta?, cree una nueva",
+                color= Color.Black
+
             )
 
             Spacer(modifier = Modifier.height(16.dp))
