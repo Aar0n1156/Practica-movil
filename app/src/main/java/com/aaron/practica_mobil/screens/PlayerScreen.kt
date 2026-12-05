@@ -17,8 +17,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.aaron.practica_mobil.data.model.Song
+import com.aaron.practica_mobil.ui.theme.Practica_MobilTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -180,5 +182,48 @@ fun PlayerScreen(
                 }
             }
         }
+    }
+}
+
+// Agrega estas funciones al final de PlayerScreen.kt:
+@Preview(showBackground = true, showSystemUi = true)
+@Composable
+fun PlayerScreenPreview() {
+    Practica_MobilTheme(){
+       PlayerScreen(
+           song = Song(
+               id = 1,
+               title = "In the End",
+               artist = "Linkin Park",
+               album = "Hybrid Theory"
+               // Si tu data class Song pide más campos (ej. url o duration), agrégalos aquí
+           ),
+           isPlaying = true,
+           progressFraction = 0.42f,
+           currentTimeText = "1:25",
+           totalTimeText = "3:36",
+           onBack = {},
+           onTogglePlayPause = {},
+           onPrevious = {},
+           onNext = {},
+           onSeek = {}
+       )
+   }
+}
+
+@Preview(showBackground = true, name = "Sin canción")
+@Composable
+fun PlayerScreenEmptyPreview() {
+    Practica_MobilTheme() {
+        PlayerScreen(
+            song = null,
+            isPlaying = false,
+            progressFraction = 0f,
+            onBack = {},
+            onTogglePlayPause = {},
+            onPrevious = {},
+            onNext = {},
+            onSeek = {}
+        )
     }
 }
