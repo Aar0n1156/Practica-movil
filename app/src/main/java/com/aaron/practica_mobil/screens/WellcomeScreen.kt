@@ -71,7 +71,7 @@ fun WellcomeScreen(navController: NavController){
                     )
                     Text(
                         text = "Crear Cuenta",
-                        color = Color.Blue
+                        color = Color.Black
                     )
                 }
                 Box(
@@ -88,7 +88,7 @@ fun WellcomeScreen(navController: NavController){
                     )
                     Text(
                         text = "Iniciar Sesión",
-                        color = Color.Blue
+                        color = Color.Black
                     )
                     
                     
