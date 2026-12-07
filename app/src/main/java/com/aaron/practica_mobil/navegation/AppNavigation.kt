@@ -16,7 +16,15 @@ import com.aaron.practica_mobil.screens.SignUpScreen
 import com.aaron.practica_mobil.screens.WellcomeScreen
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import com.aaron.practica_mobil.data.model.Song
+import com.aaron.practica_mobil.data.remote.RetrofitClient.apiService
+import com.aaron.practica_mobil.screens.LoginScreen
+import com.aaron.practica_mobil.screens.MainScreen
+import com.aaron.practica_mobil.screens.PermissionScreen
+import com.aaron.practica_mobil.screens.PlaylistsScreen
+import com.aaron.practica_mobil.screens.SignUpScreen
 import com.aaron.practica_mobil.screens.SongListScreen
+import com.aaron.practica_mobil.screens.WellcomeScreen
 import com.aaron.practica_mobil.ui.screens.PlayerScreen
 import com.aaron.practica_mobil.ui.songlist.SongViewModel
 import com.aaron.practica_mobil.ui.songlist.UiState
@@ -32,6 +40,7 @@ fun AppNavigation(
         is UiState.Success -> state.song
         else -> emptyList()
     }
+    var currentSong by remember { mutableStateOf<Song?>(null) }
     var currentSongId by remember { mutableStateOf<Int?>(songs.firstOrNull()?.id) }
     var isPlaying by remember { mutableStateOf(false) }
     var progress by remember { mutableStateOf(0) }
@@ -56,6 +65,7 @@ fun AppNavigation(
                 recentSongs = songs,
                 currentSongId = currentSongId,
                 onSongSelected = { song ->
+                    currentSong = song
                     currentSongId = song.id
                     isPlaying=true
                 }
@@ -68,18 +78,39 @@ fun AppNavigation(
             SongListScreen(
                 currentSongId = currentSongId,
                 onSongClick = { song ->
+                    currentSong = song
                     currentSongId = song.id
                     isPlaying = true
                     navController.navigate("player/${song.id}")
                 }
             )
         }
+
+        composable(
+            route = "playlists/{idUsuario}",
+            arguments = listOf(navArgument("idUsuario") { type = NavType.IntType })
+        ) { backStackEntry ->
+            val idUsuario = backStackEntry.arguments?.getInt("idUsuario") ?: 0
+            PlaylistsScreen(
+                idUsuario = idUsuario,
+                apiService = apiService,
+                currentSongId = currentSongId,
+                onSongClick = { song ->
+                    currentSong = song
+                    currentSongId = song.id
+                    isPlaying = true
+                    navController.navigate("player/${song.id}")
+                }
+            )
+        }
+
         composable(
             route = "player/{songId}",
             arguments = listOf(navArgument("songId") { type = NavType.IntType })
         ) { backStackEntry ->
             val songId = backStackEntry.arguments?.getInt("songId")
-            val activeSong = songs.find { it.id == songId } ?: songs.find { it.id == currentSongId }
+            val activeSong = songs.find { it.id == songId }
+                ?: if (currentSong?.id == songId) currentSong else songs.find { it.id == currentSongId }
 
             PlayerScreen(
                 song = activeSong,

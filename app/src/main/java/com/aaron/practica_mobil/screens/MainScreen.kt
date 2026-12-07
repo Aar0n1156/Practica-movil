@@ -5,6 +5,8 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.LibraryMusic
+import androidx.compose.material.icons.rounded.Queue
+import androidx.compose.material.icons.rounded.QueueMusic
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -26,6 +28,7 @@ fun MainScreen(
     recentSongs: List<Song> = emptyList(),
     currentSongId: Int? = null,
     onSongSelected: (Song) -> Unit = {},
+    idUsuario: Int = 1,
     modifier: Modifier = Modifier
 ) {
     val activeSong = (featuredSongs + recentSongs).find { it.id == currentSongId }
@@ -36,6 +39,11 @@ fun MainScreen(
             TopAppBar(
                 title = { Text("Inicio") },
                 actions = {
+                    IconButton(onClick = { navController.navigate("playlists/$idUsuario") }) {
+                        Icon(imageVector = Icons.Rounded.QueueMusic,
+                            contentDescription = "Playlists")
+                    }
+
                     IconButton(onClick = { navController.navigate("song_list") }) {
                         Icon(
                             imageVector = Icons.Rounded.LibraryMusic,

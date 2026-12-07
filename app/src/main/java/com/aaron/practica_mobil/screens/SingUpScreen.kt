@@ -200,7 +200,7 @@ fun SignUpScreen(navController: NavController){
 
                             )
                             navController.navigate("login") {
-                                popUpTo("singup") {inclusive = true}
+                                popUpTo("signup") {inclusive = true}
                             }
                         } catch (e: Exception){
                             errorMessage = e.localizedMessage ?: "No se pudo crear la cuenta"

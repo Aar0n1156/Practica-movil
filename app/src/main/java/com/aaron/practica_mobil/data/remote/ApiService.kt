@@ -30,7 +30,7 @@ data class RegisterResponse(
 )
 
 data class PlaylistItem(
-    val id_suscripcion: Int,
+    val id_playlist: Int,
     val playlist: String,
     val duracion: String,
     val id_usuario: Int,
@@ -51,12 +51,12 @@ interface ApiService {
     @POST("api/auth/register")
     suspend fun register(@Body registerRequest: RegisterRequest): RegisterResponse
 
-    @GET("api/playlists")
-    suspend fun gatPlaylists(): List<PlaylistItem>
+    @GET("api/playlist")
+    suspend fun getPlaylists(): List<PlaylistItem>
 
-    @GET("api/playlists/{id}/canciones")
+    @GET("api/playlist/{id}/canciones")
     suspend fun getPlaylistSongs(@Path("id") playlistId: Int): List<Song>
 
-    @POST("api/playlists")
+    @POST("api/playlist")
     suspend fun createPlaylist(@Body request: CreatePlaylistRequest): CreatePlaylistRequest
 }
