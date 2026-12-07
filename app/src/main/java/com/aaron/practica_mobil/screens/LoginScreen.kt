@@ -23,6 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -44,7 +45,11 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.aaron.practica_mobil.R
+import com.aaron.practica_mobil.data.remote.LoginRequest
+import com.aaron.practica_mobil.data.remote.RetrofitClient.apiService
 import com.aaron.practica_mobil.ui.theme.Practica_MobilTheme
+import kotlinx.coroutines.launch
+
 @Composable
 fun ImageButton(
     text: String,
@@ -102,6 +107,11 @@ fun LoginScreen(navController: NavController) {
     val passValida = pass.length >= 8
     val correoListo = mail.trim().isNotEmpty() && validEmail(mail.trim())
     val puedeContinuar = correoListo && passValida
+
+    /* autenticacion login */
+    val scope = rememberCoroutineScope()
+    var isLoading by remember { mutableStateOf(false) }
+    var errorMessage by remember { mutableStateOf<String?>(null) }
 
     Box(modifier = Modifier.fillMaxSize()) {
         Image(
@@ -182,11 +192,42 @@ fun LoginScreen(navController: NavController) {
                 )
 
                 ImageButton(
-                    text = "Ingresar",
-                    enabled = puedeContinuar,
+                    text = if (isLoading) "Entrando..." else "Ingresar",
+                    enabled = puedeContinuar && !isLoading,
                     width = 135.dp,
                     height = 48.dp,
-                    onClick = { navController.navigate("main") }
+                    onClick = {
+                        scope.launch {
+                            isLoading = true
+                            errorMessage = null
+                            try {
+                                val response = apiService.login(
+                                    LoginRequest(
+                                        correo = mail.trim(),
+                                        contrasena = pass
+                                    )
+                                )
+
+                                navController.navigate("main") {
+                                    popUpTo("login") {inclusive = true}
+                                }
+                            } catch (e: Exception) {
+                                errorMessage = e.localizedMessage ?: "No se pudo iniciar sesion"
+                            } finally {
+                                isLoading = false
+                            }
+                        }
+
+                    }
+                )
+            }
+
+            errorMessage?.let { msg ->
+                Text(
+                    text = msg,
+                    color = Color(0xFFC62828),
+                    fontSize = 13.sp,
+                    modifier = Modifier.padding(top = 8.dp)
                 )
             }
 

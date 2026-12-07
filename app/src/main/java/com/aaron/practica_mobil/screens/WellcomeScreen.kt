@@ -93,6 +93,25 @@ fun WellcomeScreen(navController: NavController){
                     
                     
                 }
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .size(width = 300.dp, height = 80.dp)
+                        .clickable{ navController.navigate("main")}
+                ){
+                    Image(
+                        painter = painterResource(id = R.drawable.littlebutton),
+                        contentDescription = null,
+                        contentScale = ContentScale.FillBounds,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                    Text(
+                        text = "Entrar sin cuenta",
+                        color = Color.Black
+                    )
+
+
+                }
                 
         }
         

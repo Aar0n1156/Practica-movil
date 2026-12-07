@@ -71,4 +71,6 @@ dependencies {
 
     // Iconos extendidos de Material
     implementation("androidx.compose.material:material-icons-extended:1.7.0")
+
+    implementation("com.squareup.okhttp3:logging-interceptor:4.12.0")
 }

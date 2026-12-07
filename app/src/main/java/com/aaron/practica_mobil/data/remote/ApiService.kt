@@ -6,12 +6,12 @@ import retrofit2.http.GET
 import retrofit2.http.POST
 import retrofit2.http.Path
 
-data class LoginRequest(val correo: String, val  password: String)
+data class LoginRequest(val correo: String, val  contrasena: String)
 data class RegisterRequest(
     val nombre: String,
     val correo: String,
     val telefono: String = "",
-    val password: String,
+    val contrasena: String,
     val id_suscripcion: Int = 1
 )
 data class UsuarioDto(
@@ -45,10 +45,10 @@ interface ApiService {
     @GET("/api/canciones")
     suspend fun getSongs(): List<Song>
 
-    @GET("api/auth/login")
+    @POST("api/auth/login")
     suspend fun login(@Body request: LoginRequest): LoginResponse
 
-    @GET("api/auth/register")
+    @POST("api/auth/register")
     suspend fun register(@Body registerRequest: RegisterRequest): RegisterResponse
 
     @GET("api/playlists")

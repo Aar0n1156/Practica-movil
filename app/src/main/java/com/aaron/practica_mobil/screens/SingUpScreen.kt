@@ -18,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -30,7 +31,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
+import com.aaron.practica_mobil.data.remote.RegisterRequest
+import com.aaron.practica_mobil.data.remote.RetrofitClient.apiService
 import com.aaron.practica_mobil.ui.theme.Practica_MobilTheme
+import kotlinx.coroutines.launch
 
 @Composable
 fun SignUpScreen(navController: NavController){
@@ -51,6 +55,12 @@ fun SignUpScreen(navController: NavController){
     val passConfError = passconf.isNotEmpty() && pass != passconf
     val correoListo = mail.trim().isNotEmpty() && ValidEmail(mail.trim())
     val puedeContinuar = correoListo && passValida && passCoincide
+
+
+    /* autenticacion login */
+    val scope = rememberCoroutineScope()
+    var isLoading by remember { mutableStateOf(false) }
+    var errorMessage by remember { mutableStateOf<String?>(null) }
 
     Column (modifier = Modifier
         .fillMaxWidth()
@@ -176,15 +186,36 @@ fun SignUpScreen(navController: NavController){
 
             Button(
                 onClick = {
-                    navController.navigate("login")
+                    scope.launch {
+                        isLoading = true
+                        errorMessage = null
+                        try {
+                            apiService.register(
+                                RegisterRequest(
+                                    nombre = nombre.trim(),
+                                    correo = mail.trim(),
+                                    telefono = tel.trim(),
+                                    contrasena = pass
+                                )
+
+                            )
+                            navController.navigate("login") {
+                                popUpTo("singup") {inclusive = true}
+                            }
+                        } catch (e: Exception){
+                            errorMessage = e.localizedMessage ?: "No se pudo crear la cuenta"
+                        } finally {
+                            isLoading = false
+                        }
+                    }
                 },
-                enabled = puedeContinuar,
+                enabled = puedeContinuar && !isLoading,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Color(0xFF4CAF50),
                     contentColor = Color.White
                 )
             ) {
-                Text("Aceptar")
+                Text(if (isLoading) "Registrando..." else "Aceptar")
             }
         }
     }
