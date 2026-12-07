@@ -36,6 +36,7 @@ import androidx.compose.runtime.getValue
 fun SongListScreen(
     currentSongId: Int?,
     onSongClick: (Song) -> Unit,
+    onAddToPlaylist: ((Song) -> Unit)? = null,
     modifier: Modifier = Modifier,
     songViewModel: SongViewModel = viewModel()
 ){
@@ -95,7 +96,8 @@ fun SongListScreen(
                                 SongBox(
                                     song = song,
                                     isPlaying = song.id == currentSongId,
-                                    onClick = { onSongClick(song)}
+                                    onClick = { onSongClick(song) },
+                                    onAddToPlaylist = onAddToPlaylist?.let { cb -> { cb(song) } }
                                 )
                             }
                         }

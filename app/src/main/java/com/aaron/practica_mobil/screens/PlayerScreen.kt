@@ -1,17 +1,21 @@
-package com.aaron.practica_mobil.ui.screens
+package com.aaron.practica_mobil.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.PlaylistAdd
+import androidx.compose.material.icons.automirrored.rounded.QueueMusic
 import androidx.compose.material.icons.rounded.Album
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.SkipPrevious
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -20,6 +24,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.aaron.practica_mobil.data.model.Song
+import com.aaron.practica_mobil.ui.components.SongBox
 import com.aaron.practica_mobil.ui.theme.Practica_MobilTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -30,13 +35,19 @@ fun PlayerScreen(
     progressFraction: Float,
     currentTimeText: String = "0:00",
     totalTimeText: String = "0:00",
+    queue: List<Song> = emptyList(),
+    queueTitle: String = "Cola de reproducción",
     onBack: () -> Unit,
     onTogglePlayPause: () -> Unit,
     onPrevious: () -> Unit,
     onNext: () -> Unit,
     onSeek: (Float) -> Unit,
+    onSelectSongFromQueue: (Song) -> Unit = {},
+    onAddToPlaylist: ((Song) -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
+    var showQueueSheet by remember { mutableStateOf(false) }
+
     Scaffold(
         modifier = modifier.fillMaxSize(),
         topBar = {
@@ -47,6 +58,22 @@ fun PlayerScreen(
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
                             contentDescription = "Volver"
+                        )
+                    }
+                },
+                actions = {
+                    if (song != null && onAddToPlaylist != null) {
+                        IconButton(onClick = { onAddToPlaylist(song) }) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Rounded.PlaylistAdd,
+                                contentDescription = "Añadir a playlist"
+                            )
+                        }
+                    }
+                    IconButton(onClick = { showQueueSheet = true }) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Rounded.QueueMusic,
+                            contentDescription = "Cola de reproducción"
                         )
                     }
                 }
@@ -179,6 +206,61 @@ fun PlayerScreen(
                         contentDescription = "Siguiente",
                         modifier = Modifier.size(36.dp)
                     )
+                }
+            }
+        }
+
+        if (showQueueSheet) {
+            ModalBottomSheet(
+                onDismissRequest = { showQueueSheet = false }
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 8.dp)
+                ) {
+                    Text(
+                        text = queueTitle,
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = "${queue.size} canciones en la cola",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    if (queue.isEmpty()) {
+                        Text(
+                            text = "La cola está vacía",
+                            style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.padding(vertical = 16.dp)
+                        )
+                    } else {
+                        LazyColumn(
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(max = 400.dp)
+                                .padding(bottom = 16.dp)
+                        ) {
+                            items(queue, key = { it.id }) { queueSong ->
+                                SongBox(
+                                    song = queueSong,
+                                    isPlaying = queueSong.id == song.id,
+                                    onClick = {
+                                        onSelectSongFromQueue(queueSong)
+                                        showQueueSheet = false
+                                    },
+                                    onAddToPlaylist = if (onAddToPlaylist != null) {
+                                        { onAddToPlaylist(queueSong) }
+                                    } else null
+                                )
+                            }
+                        }
+                    }
                 }
             }
         }

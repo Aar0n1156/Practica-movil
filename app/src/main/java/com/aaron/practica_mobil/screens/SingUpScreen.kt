@@ -31,13 +31,18 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
+import com.aaron.practica_mobil.data.remote.ApiErrorParser
 import com.aaron.practica_mobil.data.remote.RegisterRequest
+import com.aaron.practica_mobil.data.remote.UsuarioDto
 import com.aaron.practica_mobil.data.remote.RetrofitClient.apiService
 import com.aaron.practica_mobil.ui.theme.Practica_MobilTheme
 import kotlinx.coroutines.launch
 
 @Composable
-fun SignUpScreen(navController: NavController){
+fun SignUpScreen(
+    navController: NavController,
+    onSignUpSuccess: (UsuarioDto) -> Unit = {}
+){
 
 
     var nombre by remember { mutableStateOf("") }
@@ -190,20 +195,27 @@ fun SignUpScreen(navController: NavController){
                         isLoading = true
                         errorMessage = null
                         try {
-                            apiService.register(
+                            val regRes = apiService.register(
                                 RegisterRequest(
                                     nombre = nombre.trim(),
                                     correo = mail.trim(),
                                     telefono = tel.trim(),
                                     contrasena = pass
                                 )
-
                             )
-                            navController.navigate("login") {
+                            onSignUpSuccess(
+                                UsuarioDto(
+                                    id_usuario = regRes.id_usuario,
+                                    nombre = regRes.nombre,
+                                    correo = regRes.correo,
+                                    id_suscripcion = regRes.id_suscripcion
+                                )
+                            )
+                            navController.navigate("main") {
                                 popUpTo("signup") {inclusive = true}
                             }
                         } catch (e: Exception){
-                            errorMessage = e.localizedMessage ?: "No se pudo crear la cuenta"
+                            errorMessage = ApiErrorParser.parseError(e, "No se pudo crear la cuenta")
                         } finally {
                             isLoading = false
                         }

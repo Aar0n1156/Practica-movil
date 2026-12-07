@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.aaron.practica_mobil.data.model.Song
+import com.aaron.practica_mobil.data.remote.UsuarioDto
 import com.aaron.practica_mobil.ui.components.SongBox
 import com.aaron.practica_mobil.ui.theme.Practica_MobilTheme
 
@@ -27,8 +28,11 @@ fun MainScreen(
     featuredSongs: List<Song> = emptyList(),
     recentSongs: List<Song> = emptyList(),
     currentSongId: Int? = null,
+    currentUser: UsuarioDto? = null,
     onSongSelected: (Song) -> Unit = {},
-    idUsuario: Int = 1,
+    onAddToPlaylist: ((Song) -> Unit)? = null,
+    onLogout: () -> Unit = {},
+    onRequireLogin: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val activeSong = (featuredSongs + recentSongs).find { it.id == currentSongId }
@@ -37,11 +41,24 @@ fun MainScreen(
         modifier = modifier.fillMaxSize(),
         topBar = {
             TopAppBar(
-                title = { Text("Inicio") },
+                title = {
+                    Text(
+                        text = currentUser?.nombre?.let { "Hola, $it" } ?: "Inicio",
+                        maxLines = 1
+                    )
+                },
                 actions = {
-                    IconButton(onClick = { navController.navigate("playlists/$idUsuario") }) {
-                        Icon(imageVector = Icons.Rounded.QueueMusic,
-                            contentDescription = "Playlists")
+                    IconButton(onClick = {
+                        if (currentUser == null) {
+                            onRequireLogin()
+                        } else {
+                            navController.navigate("playlists/${currentUser.id_usuario}")
+                        }
+                    }) {
+                        Icon(
+                            imageVector = Icons.Rounded.QueueMusic,
+                            contentDescription = "Playlists"
+                        )
                     }
 
                     IconButton(onClick = { navController.navigate("song_list") }) {
@@ -49,6 +66,16 @@ fun MainScreen(
                             imageVector = Icons.Rounded.LibraryMusic,
                             contentDescription = "Ver todas las canciones"
                         )
+                    }
+
+                    if (currentUser != null) {
+                        TextButton(onClick = onLogout) {
+                            Text("Salir")
+                        }
+                    } else {
+                        TextButton(onClick = { navController.navigate("login") }) {
+                            Text("Entrar")
+                        }
                     }
                 }
             )
@@ -63,6 +90,7 @@ fun MainScreen(
                         song = activeSong,
                         isPlaying = true,
                         onClick = { navController.navigate("player/${activeSong.id}") },
+                        onAddToPlaylist = onAddToPlaylist?.let { cb -> { cb(activeSong) } },
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
                     )
                 }
@@ -105,6 +133,7 @@ fun MainScreen(
                             onSongSelected(song)
                             navController.navigate("player/${song.id}")
                         },
+                        onAddToPlaylist = onAddToPlaylist?.let { cb -> { cb(song) } },
                         modifier = Modifier.width(280.dp)
                     )
                 }
@@ -130,7 +159,8 @@ fun MainScreen(
                         onClick = {
                             onSongSelected(song)
                             navController.navigate("player/${song.id}")
-                        }
+                        },
+                        onAddToPlaylist = onAddToPlaylist?.let { cb -> { cb(song) } }
                     )
                 }
             }

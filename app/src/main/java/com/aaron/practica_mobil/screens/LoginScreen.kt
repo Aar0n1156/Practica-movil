@@ -45,7 +45,9 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.aaron.practica_mobil.R
+import com.aaron.practica_mobil.data.remote.ApiErrorParser
 import com.aaron.practica_mobil.data.remote.LoginRequest
+import com.aaron.practica_mobil.data.remote.UsuarioDto
 import com.aaron.practica_mobil.data.remote.RetrofitClient.apiService
 import com.aaron.practica_mobil.ui.theme.Practica_MobilTheme
 import kotlinx.coroutines.launch
@@ -94,7 +96,10 @@ fun ImageButton(
 }
 
 @Composable
-fun LoginScreen(navController: NavController) {
+fun LoginScreen(
+    navController: NavController,
+    onLoginSuccess: (UsuarioDto) -> Unit = {}
+) {
 
     var pass by remember { mutableStateOf("") }
     var mail by remember { mutableStateOf("") }
@@ -207,12 +212,12 @@ fun LoginScreen(navController: NavController) {
                                         contrasena = pass
                                     )
                                 )
-
+                                onLoginSuccess(response.usuario)
                                 navController.navigate("main") {
                                     popUpTo("login") {inclusive = true}
                                 }
                             } catch (e: Exception) {
-                                errorMessage = e.localizedMessage ?: "No se pudo iniciar sesion"
+                                errorMessage = ApiErrorParser.parseError(e, "No se pudo iniciar sesión")
                             } finally {
                                 isLoading = false
                             }

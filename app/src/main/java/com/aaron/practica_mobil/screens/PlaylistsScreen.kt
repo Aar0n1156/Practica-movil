@@ -35,9 +35,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.aaron.practica_mobil.data.model.Song
+import com.aaron.practica_mobil.data.remote.ApiErrorParser
 import com.aaron.practica_mobil.data.remote.ApiService
 import com.aaron.practica_mobil.data.remote.CreatePlaylistRequest
 import com.aaron.practica_mobil.data.remote.PlaylistItem
+import com.aaron.practica_mobil.data.remote.getPlaylistSongsWithFallback
+import com.aaron.practica_mobil.data.remote.getPlaylistsWithFallback
 import com.aaron.practica_mobil.ui.components.SongBox
 import kotlinx.coroutines.launch
 
@@ -47,7 +50,8 @@ fun PlaylistsScreen(
     apiService: ApiService,
     currentSongId: Int? = null,
     onPlaylistClick: (Int) -> Unit = {},
-    onSongClick: (Song) -> Unit = {}
+    onSongClick: (cancion: Song, playlistSongs: List<Song>, playlistName: String) -> Unit = { _, _, _ -> },
+    onAddToPlaylist: ((Song) -> Unit)? = null
 ) {
     val scope = rememberCoroutineScope()
 
@@ -67,9 +71,9 @@ fun PlaylistsScreen(
         loadingSongs = true
         cancionesPlaylist = emptyList()
         try {
-            cancionesPlaylist = apiService.getPlaylistSongs(actual.id_playlist)
+            cancionesPlaylist = getPlaylistSongsWithFallback(actual.id_playlist, apiService)
         }catch (e: Exception){
-            errorMessage = e.message ?: "Error al cargar canciones"
+            errorMessage = ApiErrorParser.parseError(e, "Error al cargar canciones")
         } finally {
             loadingSongs = false
         }
@@ -80,9 +84,9 @@ fun PlaylistsScreen(
             isLoading = true
             errorMessage = null
             try {
-                playlists = apiService.getPlaylists()
+                playlists = getPlaylistsWithFallback(idUsuario, apiService)
             } catch (e: Exception){
-                errorMessage = e.message ?: "Error al cargar playlists"
+                errorMessage = ApiErrorParser.parseError(e, "Error al cargar playlists")
             } finally {
                 isLoading = false
             }
@@ -139,7 +143,8 @@ fun PlaylistsScreen(
                         SongBox(
                             song = cancion,
                             isPlaying = cancion.id == currentSongId,
-                            onClick = { onSongClick(cancion) }
+                            onClick = { onSongClick(cancion, cancionesPlaylist, actualPlaylist.playlist) },
+                            onAddToPlaylist = onAddToPlaylist?.let { cb -> { cb(cancion) } }
                         )
                     }
                 }
@@ -155,6 +160,8 @@ fun PlaylistsScreen(
                     modifier = Modifier.fillMaxSize()
                 ) {
                     items(playlists) { playlist ->
+                        val creadorTexto = playlist.creador?.takeIf { it != "null" && it.isNotBlank() }
+                            ?: "Usuario ${playlist.id_usuario}"
                         Card(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -170,7 +177,7 @@ fun PlaylistsScreen(
                                 )
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Text(
-                                    text = "Creador: ${playlist.creador} • Duración: ${playlist.duracion}",
+                                    text = "Creador: $creadorTexto • Duración: ${playlist.duracion ?: "00:00:00"}",
                                     style = MaterialTheme.typography.bodySmall
                                 )
                             }
@@ -212,7 +219,7 @@ fun PlaylistsScreen(
                                     cargarPlaylists()
                                 }catch (e: Exception) {
                                     isLoading = false
-                                    errorMessage = e.message ?: "Error al crear playlist"
+                                    errorMessage = ApiErrorParser.parseError(e, "Error al crear playlist")
                                 }
                             }
                         }
