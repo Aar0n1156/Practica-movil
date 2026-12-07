@@ -8,5 +8,6 @@ data class Song(
     @SerializedName("artista") val artist: String,
     @SerializedName("album") val album: String,
     @SerializedName("duracion") val duration: String? = null,
-    @SerializedName("genero") val genere: String? = null
+    @SerializedName("genero") val genere: String? = null,
+    @SerializedName(value = "imagen", alternate = ["cover", "image", "artwork", "foto", "url_imagen", "portada"]) val imageUrl: String? = null
 )

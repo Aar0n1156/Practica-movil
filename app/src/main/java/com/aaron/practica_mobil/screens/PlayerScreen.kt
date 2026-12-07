@@ -108,12 +108,21 @@ fun PlayerScreen(
                     .background(MaterialTheme.colorScheme.surfaceVariant),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(
-                    imageVector = Icons.Rounded.Album,
-                    contentDescription = "Álbum ${song.album}",
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(110.dp)
-                )
+                if (!song.imageUrl.isNullOrBlank()) {
+                    coil.compose.AsyncImage(
+                        model = song.imageUrl,
+                        contentDescription = "Álbum ${song.album}",
+                        contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                } else {
+                    Icon(
+                        imageVector = Icons.Rounded.Album,
+                        contentDescription = "Álbum ${song.album}",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(110.dp)
+                    )
+                }
             }
 
             Column(
