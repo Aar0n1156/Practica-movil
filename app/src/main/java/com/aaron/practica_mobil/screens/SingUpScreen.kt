@@ -11,10 +11,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.requiredSizeIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
@@ -37,7 +38,6 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.R
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.aaron.practica_mobil.data.remote.ApiErrorParser
@@ -52,8 +52,6 @@ fun SignUpScreen(
     navController: NavController,
     onSignUpSuccess: (UsuarioDto) -> Unit = {}
 ){
-
-
     var nombre by remember { mutableStateOf("") }
     var pass by remember { mutableStateOf("") }
     var passconf by remember { mutableStateOf("") }
@@ -61,17 +59,16 @@ fun SignUpScreen(
     var mail by remember { mutableStateOf("") }
     var mailError by remember { mutableStateOf(false) }
 
-    fun ValidEmail (email: String): Boolean{
+    fun ValidEmail(email: String): Boolean {
         return android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()
     }
-    val passValida = pass.length >= 8 // o pass.isNotEmpty()
+
+    val passValida = pass.length >= 8
     val passCoincide = passconf.isNotEmpty() && pass == passconf
     val passConfError = passconf.isNotEmpty() && pass != passconf
     val correoListo = mail.trim().isNotEmpty() && ValidEmail(mail.trim())
     val puedeContinuar = correoListo && passValida && passCoincide
 
-
-    /* autenticacion login */
     val scope = rememberCoroutineScope()
     var isLoading by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
@@ -82,23 +79,27 @@ fun SignUpScreen(
             contentDescription = null,
             modifier = Modifier.fillMaxSize(),
             contentScale = ContentScale.Crop
-
         )
-        Column (modifier = Modifier
-            .fillMaxWidth()
-            .padding(16.dp).statusBarsPadding(),
-            Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
-            Alignment.CenterHorizontally
-        ){
+
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(16.dp)
+                .statusBarsPadding()
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
             Text(
                 text = "Crea tu cuenta",
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Bold
             )
+
             TextField(
                 value = nombre,
-                onValueChange = {nombre = it},
-                label = {Text("Nombre")},
+                onValueChange = { nombre = it },
+                label = { Text("Nombre") },
                 colors = TextFieldDefaults.colors(
                     focusedContainerColor = Color.Transparent,
                     unfocusedContainerColor = Color.Transparent
@@ -115,10 +116,10 @@ fun SignUpScreen(
                     val limpio = it.trim()
                     mailError = limpio.isNotEmpty() && !ValidEmail(limpio)
                 },
-                label = {Text("Correo")},
+                label = { Text("Correo") },
                 isError = mailError,
                 supportingText = {
-                    if(mailError){
+                    if (mailError) {
                         Text("Ingresa un correo válido")
                     }
                 },
@@ -130,14 +131,15 @@ fun SignUpScreen(
                     keyboardType = KeyboardType.Email
                 )
             )
+
             TextField(
                 value = tel,
-                onValueChange = {newValue ->
+                onValueChange = { newValue ->
                     if (newValue.all { it.isDigit() }) {
                         tel = newValue
                     }
                 },
-                label = {Text("Telefono")},
+                label = { Text("Telefono") },
                 colors = TextFieldDefaults.colors(
                     focusedContainerColor = Color.Transparent,
                     unfocusedContainerColor = Color.Transparent
@@ -146,14 +148,15 @@ fun SignUpScreen(
                     keyboardType = KeyboardType.Number
                 )
             )
+
             TextField(
                 value = pass,
-                onValueChange = {pass = it},
-                label = {Text("Contraseña")},
+                onValueChange = { pass = it },
+                label = { Text("Contraseña") },
                 visualTransformation = PasswordVisualTransformation(),
                 isError = pass.isNotEmpty() && !passValida,
                 supportingText = {
-                    if (pass.isNotEmpty() && !passValida){
+                    if (pass.isNotEmpty() && !passValida) {
                         Text("Mínimo 8 caracteres")
                     }
                 },
@@ -168,12 +171,12 @@ fun SignUpScreen(
 
             TextField(
                 value = passconf,
-                onValueChange = {passconf = it},
-                label = {Text("Confirmar Contraseña")},
+                onValueChange = { passconf = it },
+                label = { Text("Confirmar Contraseña") },
                 visualTransformation = PasswordVisualTransformation(),
                 isError = passConfError,
                 supportingText = {
-                    if (passConfError){
+                    if (passConfError) {
                         Text("Las contraseñas no conciden")
                     }
                 },
@@ -185,102 +188,107 @@ fun SignUpScreen(
                     keyboardType = KeyboardType.Password
                 )
             )
+
             Spacer(modifier = Modifier.height(16.dp))
 
-    }
-
-        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-
-            Button(
-                onClick = {
-                    navController.navigate("welcome")
-                },
-                enabled = true,
-                contentPadding = PaddingValues(0.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Color.Transparent,
-                    disabledContainerColor = Color.Transparent,
-                    contentColor = Color(0xFF0D3B66),
-                ), modifier = Modifier.size(width = 140.dp, height = 52.dp)
-            ) {
-               Box(
-                   modifier = Modifier.fillMaxSize(),
-                   contentAlignment = Alignment.Center
-
-               ){
-                   Image(
-                       painter = painterResource(id= com.aaron.practica_mobil.R.drawable.littlebutton),
-                       contentDescription = null,
-                       modifier = Modifier.fillMaxSize(),
-                       contentScale = ContentScale.FillBounds
-                   )
-                   Text(
-                       text = "Cancelar",
-                       fontWeight = FontWeight.Bold
-                   )
-
-               }
-            }
-
-            Button(
-                onClick = {
-                    scope.launch {
-                        isLoading = true
-                        errorMessage = null
-                        try {
-                            val regRes = apiService.register(
-                                RegisterRequest(
-                                    nombre = nombre.trim(),
-                                    correo = mail.trim(),
-                                    telefono = tel.trim(),
-                                    contrasena = pass
-                                )
-                            )
-                            onSignUpSuccess(
-                                UsuarioDto(
-                                    id_usuario = regRes.id_usuario,
-                                    nombre = regRes.nombre,
-                                    correo = regRes.correo,
-                                    id_suscripcion = regRes.id_suscripcion
-                                )
-                            )
-                            navController.navigate("main") {
-                                popUpTo("signup") {inclusive = true}
-                            }
-                        } catch (e: Exception){
-                            errorMessage = ApiErrorParser.parseError(e, "No se pudo crear la cuenta")
-                        } finally {
-                            isLoading = false
-                        }
-                    }
-                },
-                enabled = puedeContinuar && !isLoading,
-                contentPadding = PaddingValues(0.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Color.Transparent,
-                    disabledContainerColor = Color.Transparent,
-                    contentColor = Color(0xFF0D3B66),
-                    disabledContentColor = Color(0xFF0D3B66).copy(alpha = 0.45f)
-                ),
-                modifier = Modifier.size(width = 140.dp, height = 52.dp)
-
-            ) {
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ){
-                    Image(
-                        painter = painterResource(id= com.aaron.practica_mobil.R.drawable.littlebutton),
-                        contentDescription = null,
+            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                Button(
+                    onClick = {
+                        navController.navigate("welcome")
+                    },
+                    enabled = true,
+                    contentPadding = PaddingValues(0.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color.Transparent,
+                        disabledContainerColor = Color.Transparent,
+                        contentColor = Color(0xFF0D3B66),
+                    ),
+                    modifier = Modifier.size(width = 140.dp, height = 52.dp)
+                ) {
+                    Box(
                         modifier = Modifier.fillMaxSize(),
-                        contentScale = ContentScale.FillBounds
-                    )
-                    Text(
-                        text= if (isLoading) "Registrando..." else "Aceptar",
-                        fontWeight = FontWeight.Bold
-                    )
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Image(
+                            painter = painterResource(id = com.aaron.practica_mobil.R.drawable.littlebutton),
+                            contentDescription = null,
+                            modifier = Modifier.fillMaxSize(),
+                            contentScale = ContentScale.FillBounds
+                        )
+                        Text(
+                            text = "Cancelar",
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
                 }
 
+                Button(
+                    onClick = {
+                        scope.launch {
+                            isLoading = true
+                            errorMessage = null
+                            try {
+                                val regRes = apiService.register(
+                                    RegisterRequest(
+                                        nombre = nombre.trim(),
+                                        correo = mail.trim(),
+                                        telefono = tel.trim(),
+                                        contrasena = pass
+                                    )
+                                )
+                                onSignUpSuccess(
+                                    UsuarioDto(
+                                        id_usuario = regRes.id_usuario,
+                                        nombre = regRes.nombre,
+                                        correo = regRes.correo,
+                                        id_suscripcion = regRes.id_suscripcion
+                                    )
+                                )
+                                navController.navigate("main") {
+                                    popUpTo("signup") { inclusive = true }
+                                }
+                            } catch (e: Exception) {
+                                errorMessage = ApiErrorParser.parseError(e, "No se pudo crear la cuenta")
+                            } finally {
+                                isLoading = false
+                            }
+                        }
+                    },
+                    enabled = puedeContinuar && !isLoading,
+                    contentPadding = PaddingValues(0.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color.Transparent,
+                        disabledContainerColor = Color.Transparent,
+                        contentColor = Color(0xFF0D3B66),
+                        disabledContentColor = Color(0xFF0D3B66).copy(alpha = 0.45f)
+                    ),
+                    modifier = Modifier.size(width = 140.dp, height = 52.dp)
+                ) {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Image(
+                            painter = painterResource(id = com.aaron.practica_mobil.R.drawable.littlebutton),
+                            contentDescription = null,
+                            modifier = Modifier.fillMaxSize(),
+                            contentScale = ContentScale.FillBounds
+                        )
+                        Text(
+                            text = if (isLoading) "Registrando..." else "Aceptar",
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
+            }
+
+            errorMessage?.let { msg ->
+                Text(
+                    text = msg,
+                    color = Color(0xFFC62828),
+                    fontSize = 13.sp,
+                    modifier = Modifier.padding(top = 8.dp)
+                )
             }
         }
     }
