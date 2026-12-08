@@ -1,5 +1,6 @@
 package com.aaron.practica_mobil.screens
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -8,9 +9,13 @@ import androidx.compose.material.icons.rounded.LibraryMusic
 import androidx.compose.material.icons.rounded.Queue
 import androidx.compose.material.icons.rounded.QueueMusic
 import androidx.compose.material3.*
+import androidx.compose.material3.R
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -36,16 +41,41 @@ fun MainScreen(
     modifier: Modifier = Modifier
 ) {
     val activeSong = (featuredSongs + recentSongs).find { it.id == currentSongId }
+    Box(
+        modifier = Modifier.fillMaxSize()){
 
+        Image(
+            painter = painterResource(id = com.aaron.practica_mobil.R.drawable.i),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize()
+        )
+
+    }
     Scaffold(
+        containerColor = Color.Transparent,
         modifier = modifier.fillMaxSize(),
         topBar = {
             TopAppBar(
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = Color.Transparent
+
+                ),
                 title = {
-                    Text(
-                        text = currentUser?.nombre?.let { "Hola, $it" } ?: "Inicio",
-                        maxLines = 1
-                    )
+                    Column() {
+                        Text(
+                            text = currentUser?.nombre?.let { "Hola, $it" } ?: "Inicio",
+                            maxLines = 1
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Image(
+                            painter = painterResource(id = com.aaron.practica_mobil.R.drawable.j),
+                            contentDescription = "Inicio",
+                            contentScale = ContentScale.Fit,
+                            modifier = Modifier.height(40.dp)
+
+                        )
+                    }
                 },
                 actions = {
                     IconButton(onClick = {
