@@ -1,39 +1,22 @@
 package com.aaron.practica_mobil.screens
 
-
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.aaron.practica_mobil.R
 import com.aaron.practica_mobil.data.model.Song
 import com.aaron.practica_mobil.data.remote.ApiErrorParser
 import com.aaron.practica_mobil.data.remote.ApiService
@@ -45,6 +28,7 @@ import com.aaron.practica_mobil.data.remote.getPlaylistsWithFallback
 import com.aaron.practica_mobil.ui.components.SongBox
 import kotlinx.coroutines.launch
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PlaylistsScreen(
     idUsuario: Int,
@@ -98,143 +82,192 @@ fun PlaylistsScreen(
         cargarPlaylists()
     }
 
-    Scaffold(
-        floatingActionButton = {
-            FloatingActionButton(onClick = {showCreateDialog = true}) {
-                Icon(Icons.Default.Add, contentDescription = "Crear playlist")
-            }
-        }
-    ) { padding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues = padding)
-                .padding(all = 16.dp)
-        ) {
-            if (isLoading || loadingSongs) {
-                CircularProgressIndicator(modifier = Modifier.align(Alignment.CenterHorizontally))
-            }
+    Box(modifier = Modifier.fillMaxSize()) {
+        Image(
+            painter = painterResource(id = R.drawable.fondo2),
+            contentDescription = null,
+            modifier = Modifier.fillMaxSize(),
+            contentScale = ContentScale.Crop
+        )
 
-            errorMessage?.let { msg ->
-                Text(
-                    text = msg,
-                    color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.padding(vertical = 8.dp)
+        Scaffold(
+            containerColor = Color.Transparent,
+            /*topBar = {
+                TopAppBar(
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
+                    title = { Text("Mis Playlists") }
                 )
-            }
-
-            val actualPlaylist = selectedPlaylist
-
-            if (actualPlaylist != null) {
-                Button(onClick = { selectedPlaylist = null }) {
-                    Text("Volver")
-                }
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(
-                    text = actualPlaylist.playlist,
-                    style = MaterialTheme.typography.headlineMedium
-                )
-                Spacer(modifier = Modifier.height(12.dp))
-
-                LazyColumn(
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.fillMaxSize()
+            },*/
+            floatingActionButton = {
+                FloatingActionButton(
+                    onClick = { showCreateDialog = true },
+                    containerColor = MaterialTheme.colorScheme.primary
                 ) {
-                    items(cancionesPlaylist, key = { it.id }) { cancion ->
-                        SongBox(
-                            song = cancion,
-                            isPlaying = cancion.id == currentSongId,
-                            onClick = { onSongClick(cancion, cancionesPlaylist, actualPlaylist.playlist) },
-                            onAddToPlaylist = onAddToPlaylist?.let { cb -> { cb(cancion) } }
+                    Icon(Icons.Default.Add, contentDescription = "Crear playlist")
+                }
+            }
+        ) { padding ->
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding)
+                    .padding(16.dp)
+            ) {
+                if (isLoading || loadingSongs) {
+                    CircularProgressIndicator(modifier = Modifier.align(Alignment.CenterHorizontally))
+                }
+
+                errorMessage?.let { msg ->
+                    Text(
+                        text = msg,
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.padding(vertical = 8.dp)
+                    )
+                }
+
+                val actualPlaylist = selectedPlaylist
+
+                if (actualPlaylist != null) {
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier
+                            .width(120.dp)
+                            .height(42.dp)
+                            .clickable { selectedPlaylist = null }
+                    ) {
+                        Image(
+                            painter = painterResource(id = R.drawable.littlebutton),
+                            contentDescription = null,
+                            modifier = Modifier.fillMaxSize(),
+                            contentScale = ContentScale.FillBounds
                         )
+                        Text(text = "Volver", fontWeight = FontWeight.Bold, color = Color.Black)
+                    }
+
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = actualPlaylist.playlist,
+                        style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    LazyColumn(
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.fillMaxSize()
+                    ) {
+                        items(cancionesPlaylist, key = { it.id }) { cancion ->
+                            SongBox(
+                                song = cancion,
+                                isPlaying = cancion.id == currentSongId,
+                                onClick = { onSongClick(cancion, cancionesPlaylist, actualPlaylist.playlist) },
+                                onAddToPlaylist = onAddToPlaylist?.let { cb -> { cb(cancion) } }
+                            )
+                        }
+                    }
+                } else {
+                    Text(
+                        text = "Mis playlists",
+                        style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    LazyColumn(
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.fillMaxSize()
+                    ) {
+                        items(playlists) { playlist ->
+                            val creadorTexto = playlist.creador?.takeIf { it != "null" && it.isNotBlank() }
+                                ?: "Usuario ${playlist.id_usuario}"
+                            Card(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable {
+                                        selectedPlaylist = playlist
+                                        onPlaylistClick(playlist.id_playlist)
+                                    },
+                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.9f))
+                            ) {
+                                Column(modifier = Modifier.padding(all = 16.dp)) {
+                                    Text(
+                                        text = playlist.playlist,
+                                        style = MaterialTheme.typography.titleMedium,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                    Spacer(modifier = Modifier.height(4.dp))
+                                    Text(
+                                        text = "Creador: $creadorTexto • Duración: ${playlist.duracion ?: "00:00:00"}",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
-            } else {
-                Text(
-                    text = "Mis playlists",
-                    style = MaterialTheme.typography.headlineMedium
-                )
-                Spacer(modifier = Modifier.height(12.dp))
+            }
 
-                LazyColumn(
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.fillMaxSize()
-                ) {
-                    items(playlists) { playlist ->
-                        val creadorTexto = playlist.creador?.takeIf { it != "null" && it.isNotBlank() }
-                            ?: "Usuario ${playlist.id_usuario}"
-                        Card(
+            if (showCreateDialog) {
+                AlertDialog(
+                    onDismissRequest = { showCreateDialog = false },
+                    title = { Text("Nueva playlist") },
+                    text = {
+                        OutlinedTextField(
+                            value = nombreNuevaPlaylist,
+                            onValueChange = { nombreNuevaPlaylist = it },
+                            label = { Text("Nombre de la playlist") },
+                            singleLine = true
+                        )
+                    },
+                    confirmButton = {
+                        Box(
+                            contentAlignment = Alignment.Center,
                             modifier = Modifier
-                                .fillMaxWidth()
+                                .width(110.dp)
+                                .height(40.dp)
                                 .clickable {
-                                    selectedPlaylist = playlist
-                                    onPlaylistClick(playlist.id_playlist)
+                                    val nombreLimpio = nombreNuevaPlaylist.trim()
+                                    if (nombreLimpio.isNotEmpty()) {
+                                        scope.launch {
+                                            isLoading = true
+                                            errorMessage = null
+                                            try {
+                                                createPlaylistWithFallback(
+                                                    CreatePlaylistRequest(
+                                                        id_usuario = idUsuario,
+                                                        duracion = "00:00:00",
+                                                        nombre = nombreLimpio
+                                                    ),
+                                                    apiService
+                                                )
+                                                nombreNuevaPlaylist = ""
+                                                showCreateDialog = false
+                                                cargarPlaylists()
+                                            } catch (e: Exception) {
+                                                isLoading = false
+                                                errorMessage = ApiErrorParser.parseError(e, "Error al crear playlist")
+                                            }
+                                        }
+                                    }
                                 }
                         ) {
-                            Column(modifier = Modifier.padding(all = 16.dp)) {
-                                Text(
-                                    text = playlist.playlist,
-                                    style = MaterialTheme.typography.titleMedium
-                                )
-                                Spacer(modifier = Modifier.height(4.dp))
-                                Text(
-                                    text = "Creador: $creadorTexto • Duración: ${playlist.duracion ?: "00:00:00"}",
-                                    style = MaterialTheme.typography.bodySmall
-                                )
-                            }
+                            Image(
+                                painter = painterResource(id = R.drawable.littlebutton),
+                                contentDescription = null,
+                                modifier = Modifier.fillMaxSize(),
+                                contentScale = ContentScale.FillBounds
+                            )
+                            Text("Crear", fontWeight = FontWeight.Bold, color = Color.Black)
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { showCreateDialog = false }) {
+                            Text("Cancelar", color = Color.Black)
                         }
                     }
-                }
+                )
             }
-        }
-
-        if (showCreateDialog) {
-            AlertDialog(
-                onDismissRequest = { showCreateDialog = false},
-                title = { Text("Nueva playlist")},
-                text = {
-                    OutlinedTextField(
-                        value = nombreNuevaPlaylist,
-                        onValueChange = {nombreNuevaPlaylist = it },
-                        label = { Text("Nombre de la playlist")},
-                        singleLine = true
-                    )
-                },
-                confirmButton = {
-                    Button(onClick = {
-                        val nombreLimpio = nombreNuevaPlaylist.trim()
-                        if (nombreLimpio.isNotEmpty()){
-                            scope.launch {
-                                isLoading = true
-                                errorMessage = null
-                                try {
-                                    createPlaylistWithFallback(
-                                        CreatePlaylistRequest(
-                                            id_usuario = idUsuario,
-                                            duracion = "00:00:00",
-                                            nombre = nombreLimpio
-                                        ),
-                                        apiService
-                                    )
-                                    nombreNuevaPlaylist = ""
-                                    showCreateDialog = false
-                                    cargarPlaylists()
-                                }catch (e: Exception) {
-                                    isLoading = false
-                                    errorMessage = ApiErrorParser.parseError(e, "Error al crear playlist")
-                                }
-                            }
-                        }
-                    }) {
-                        Text("Crear")
-                    }
-                },
-                dismissButton = {
-                    TextButton(onClick = {showCreateDialog = false}) {
-                        Text("Cancelar")
-                    }
-                }
-            )
         }
     }
 }
