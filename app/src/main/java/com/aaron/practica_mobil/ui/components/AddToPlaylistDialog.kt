@@ -34,6 +34,7 @@ import com.aaron.practica_mobil.data.remote.ApiService
 import com.aaron.practica_mobil.data.remote.CreatePlaylistRequest
 import com.aaron.practica_mobil.data.remote.PlaylistItem
 import com.aaron.practica_mobil.data.remote.addSongToPlaylistWithFallback
+import com.aaron.practica_mobil.data.remote.createPlaylistWithFallback
 import com.aaron.practica_mobil.data.remote.getPlaylistsWithFallback
 import kotlinx.coroutines.launch
 
@@ -189,12 +190,13 @@ fun AddToPlaylistDialog(
                             isSaving = true
                             errorMessage = null
                             try {
-                                val created = apiService.createPlaylist(
+                                val created = createPlaylistWithFallback(
                                     CreatePlaylistRequest(
                                         nombre = nombreLimpio,
                                         duracion = "00:00:00",
                                         id_usuario = idUsuario
-                                    )
+                                    ),
+                                    apiService
                                 )
                                 val playlistId = created.id_playlist
                                 if (playlistId > 0) {

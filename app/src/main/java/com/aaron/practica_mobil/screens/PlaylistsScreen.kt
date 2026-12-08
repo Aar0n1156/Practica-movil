@@ -39,6 +39,7 @@ import com.aaron.practica_mobil.data.remote.ApiErrorParser
 import com.aaron.practica_mobil.data.remote.ApiService
 import com.aaron.practica_mobil.data.remote.CreatePlaylistRequest
 import com.aaron.practica_mobil.data.remote.PlaylistItem
+import com.aaron.practica_mobil.data.remote.createPlaylistWithFallback
 import com.aaron.practica_mobil.data.remote.getPlaylistSongsWithFallback
 import com.aaron.practica_mobil.data.remote.getPlaylistsWithFallback
 import com.aaron.practica_mobil.ui.components.SongBox
@@ -207,12 +208,13 @@ fun PlaylistsScreen(
                                 isLoading = true
                                 errorMessage = null
                                 try {
-                                    apiService.createPlaylist(
+                                    createPlaylistWithFallback(
                                         CreatePlaylistRequest(
                                             id_usuario = idUsuario,
                                             duracion = "00:00:00",
                                             nombre = nombreLimpio
-                                        )
+                                        ),
+                                        apiService
                                     )
                                     nombreNuevaPlaylist = ""
                                     showCreateDialog = false

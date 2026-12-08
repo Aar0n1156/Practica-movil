@@ -4,6 +4,8 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.LibraryMusic
 import androidx.compose.material.icons.rounded.Queue
@@ -62,18 +64,26 @@ fun MainScreen(
 
                 ),
                 title = {
-                    Column() {
-                        Text(
-                            text = currentUser?.nombre?.let { "Hola, $it" } ?: "Inicio",
-                            maxLines = 1
-                        )
-                        Spacer(modifier = Modifier.height(4.dp))
+                    Box(
+                        modifier = Modifier
+                            .padding(top = 4.dp)
+                            .height(48.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
                         Image(
                             painter = painterResource(id = com.aaron.practica_mobil.R.drawable.j),
-                            contentDescription = "Inicio",
-                            contentScale = ContentScale.Fit,
-                            modifier = Modifier.height(40.dp)
-
+                            contentDescription = null,
+                            contentScale = ContentScale.FillBounds,
+                            modifier = Modifier
+                                .height(44.dp)
+                                .width(135.dp)
+                        )
+                        Text(
+                            text = "Inicio",
+                            maxLines = 1,
+                            color = Color.Black,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(horizontal = 12.dp)
                         )
                     }
                 },
@@ -134,6 +144,34 @@ fun MainScreen(
                 .padding(vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
+            if (currentUser != null) {
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f)
+                    ),
+                    shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp)
+                ) {
+                    Column(
+                        modifier = Modifier.padding(16.dp)
+                    ) {
+                        Text(
+                            text = "¡Bienvenido de nuevo, ${currentUser.nombre}!",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Spacer(modifier = Modifier.height(2.dp))
+                        Text(
+                            text = "Correo: ${currentUser.correo}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            }
+
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -179,7 +217,8 @@ fun MainScreen(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp),
+                    .padding(horizontal = 16.dp)
+                    .verticalScroll(rememberScrollState(    )),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 recentSongs.forEach { song ->

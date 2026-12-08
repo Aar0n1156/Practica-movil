@@ -6,6 +6,7 @@ import retrofit2.HttpException
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.POST
+import retrofit2.http.PUT
 import retrofit2.http.Path
 import retrofit2.http.Query
 
@@ -75,19 +76,28 @@ interface ApiService {
     suspend fun login(@Body request: LoginRequest): LoginResponse
 
     @POST("api/auth/register")
-    suspend fun register(@Body registerRequest: RegisterRequest): RegisterResponse
+    suspend fun register(@Body request: RegisterRequest): RegisterResponse
 
     @GET("api/playlist")
     suspend fun getPlaylists(): List<PlaylistItem>
 
+    @GET("api/playlists")
+    suspend fun getPlaylistsPlural(): List<PlaylistItem>
+
     @GET("api/playlist/usuario/{id}")
     suspend fun getPlaylistsByUserPath(@Path("id") idUsuario: Int): List<PlaylistItem>
+
+    @GET("api/playlists/usuario/{id}")
+    suspend fun getPlaylistsPluralByUserPath(@Path("id") idUsuario: Int): List<PlaylistItem>
 
     @GET("api/playlist")
     suspend fun getPlaylistsByQuery(@Query("id_usuario") idUsuario: Int): List<PlaylistItem>
 
     @GET("api/playlist/{id}/canciones")
     suspend fun getPlaylistSongsPath(@Path("id") playlistId: Int): List<Song>
+
+    @GET("api/playlists/{id}/canciones")
+    suspend fun getPlaylistSongsPluralPath(@Path("id") playlistId: Int): List<Song>
 
     @GET("api/playlist/{id}/cancion")
     suspend fun getPlaylistSongsSinglePath(@Path("id") playlistId: Int): List<Song>
@@ -99,25 +109,70 @@ interface ApiService {
     suspend fun getPlaylistSongsDirect(@Path("id") playlistId: Int): List<Song>
 
     @POST("api/playlist")
-    suspend fun createPlaylist(@Body request: CreatePlaylistRequest): CreatePlaylistResponse
+    suspend fun createPlaylistPrimary(@Body request: CreatePlaylistRequest): CreatePlaylistResponse
 
+    @POST("api/playlists")
+    suspend fun createPlaylistPlural(@Body request: CreatePlaylistRequest): CreatePlaylistResponse
+
+    @POST("api/playlist/crear")
+    suspend fun createPlaylistCrear(@Body request: CreatePlaylistRequest): CreatePlaylistResponse
+
+    @POST("api/playlists/crear")
+    suspend fun createPlaylistPluralCrear(@Body request: CreatePlaylistRequest): CreatePlaylistResponse
+
+    // Add song variants - POST
     @POST("api/playlist/canciones")
-    suspend fun addSongToPlaylistBody(@Body request: AddSongToPlaylistRequest): AddSongToPlaylistResponse
+    suspend fun addSongBody1(@Body req: AddSongToPlaylistRequest): AddSongToPlaylistResponse
+
+    @POST("api/playlists/canciones")
+    suspend fun addSongBody2(@Body req: AddSongToPlaylistRequest): AddSongToPlaylistResponse
 
     @POST("api/playlist/cancion")
-    suspend fun addSongToPlaylistSingle(@Body request: AddSongToPlaylistRequest): AddSongToPlaylistResponse
+    suspend fun addSongBody3(@Body req: AddSongToPlaylistRequest): AddSongToPlaylistResponse
+
+    @POST("api/playlist/agregar")
+    suspend fun addSongBody4(@Body req: AddSongToPlaylistRequest): AddSongToPlaylistResponse
+
+    @POST("api/playlist/add")
+    suspend fun addSongBody5(@Body req: AddSongToPlaylistRequest): AddSongToPlaylistResponse
+
+    @POST("api/playlist/agregar-cancion")
+    suspend fun addSongBody6(@Body req: AddSongToPlaylistRequest): AddSongToPlaylistResponse
 
     @POST("api/playlist/{id}/canciones")
-    suspend fun addSongToPlaylistPath(
-        @Path("id") playlistId: Int,
-        @Body request: AddSongToPlaylistRequest
-    ): AddSongToPlaylistResponse
+    suspend fun addSongPath1(@Path("id") id: Int, @Body req: AddSongToPlaylistRequest): AddSongToPlaylistResponse
+
+    @POST("api/playlists/{id}/canciones")
+    suspend fun addSongPath2(@Path("id") id: Int, @Body req: AddSongToPlaylistRequest): AddSongToPlaylistResponse
 
     @POST("api/playlist/{id}/cancion")
-    suspend fun addSongToPlaylistPathSingle(
-        @Path("id") playlistId: Int,
-        @Body request: AddSongToPlaylistRequest
-    ): AddSongToPlaylistResponse
+    suspend fun addSongPath3(@Path("id") id: Int, @Body req: AddSongToPlaylistRequest): AddSongToPlaylistResponse
+
+    @POST("api/playlist/{id}/agregar")
+    suspend fun addSongPath4(@Path("id") id: Int, @Body req: AddSongToPlaylistRequest): AddSongToPlaylistResponse
+
+    @POST("api/playlist/{id}/add")
+    suspend fun addSongPath5(@Path("id") id: Int, @Body req: AddSongToPlaylistRequest): AddSongToPlaylistResponse
+
+    @POST("api/playlist/{id}/agregar-cancion")
+    suspend fun addSongPath6(@Path("id") id: Int, @Body req: AddSongToPlaylistRequest): AddSongToPlaylistResponse
+
+    // Add song variants - PUT
+    @PUT("api/playlist/{id}/canciones")
+    suspend fun addSongPut1(@Path("id") id: Int, @Body req: AddSongToPlaylistRequest): AddSongToPlaylistResponse
+
+    @PUT("api/playlist/{id}/cancion")
+    suspend fun addSongPut2(@Path("id") id: Int, @Body req: AddSongToPlaylistRequest): AddSongToPlaylistResponse
+
+    @PUT("api/playlist/canciones")
+    suspend fun addSongPut3(@Body req: AddSongToPlaylistRequest): AddSongToPlaylistResponse
+
+    // Add song variants - Query params
+    @POST("api/playlist/canciones")
+    suspend fun addSongQuery1(@Query("id_playlist") pid: Int, @Query("id_cancion") cid: Int): AddSongToPlaylistResponse
+
+    @POST("api/playlist/{id}/canciones")
+    suspend fun addSongQuery2(@Path("id") id: Int, @Query("id_cancion") cid: Int): AddSongToPlaylistResponse
 }
 
 suspend fun getPlaylistsWithFallback(
@@ -131,12 +186,22 @@ suspend fun getPlaylistsWithFallback(
             if (e.code() != 404) throw e
         }
         try {
+            return apiService.getPlaylistsPluralByUserPath(idUsuario)
+        } catch (e: HttpException) {
+            if (e.code() != 404) throw e
+        }
+        try {
             return apiService.getPlaylistsByQuery(idUsuario)
         } catch (e: HttpException) {
             if (e.code() != 404) throw e
         }
     }
-    return apiService.getPlaylists()
+    try {
+        return apiService.getPlaylists()
+    } catch (e: HttpException) {
+        if (e.code() != 404) throw e
+    }
+    return apiService.getPlaylistsPlural()
 }
 
 suspend fun getPlaylistSongsWithFallback(
@@ -145,6 +210,11 @@ suspend fun getPlaylistSongsWithFallback(
 ): List<Song> {
     try {
         return apiService.getPlaylistSongsPath(playlistId)
+    } catch (e: HttpException) {
+        if (e.code() != 404) throw e
+    }
+    try {
+        return apiService.getPlaylistSongsPluralPath(playlistId)
     } catch (e: HttpException) {
         if (e.code() != 404) throw e
     }
@@ -161,26 +231,66 @@ suspend fun getPlaylistSongsWithFallback(
     return apiService.getPlaylistSongsDirect(playlistId)
 }
 
+suspend fun createPlaylistWithFallback(
+    request: CreatePlaylistRequest,
+    apiService: ApiService
+): CreatePlaylistResponse {
+    try {
+        return apiService.createPlaylistPrimary(request)
+    } catch (e: HttpException) {
+        if (e.code() != 404) throw e
+    }
+    try {
+        return apiService.createPlaylistPlural(request)
+    } catch (e: HttpException) {
+        if (e.code() != 404) throw e
+    }
+    try {
+        return apiService.createPlaylistCrear(request)
+    } catch (e: HttpException) {
+        if (e.code() != 404) throw e
+    }
+    return apiService.createPlaylistPluralCrear(request)
+}
+
 suspend fun addSongToPlaylistWithFallback(
     playlistId: Int,
     songId: Int,
     apiService: ApiService
 ): AddSongToPlaylistResponse {
     val req = AddSongToPlaylistRequest(id_playlist = playlistId, id_cancion = songId)
-    try {
-        return apiService.addSongToPlaylistBody(req)
-    } catch (e: HttpException) {
-        if (e.code() != 404) throw e
+    val candidates = listOf<suspend () -> AddSongToPlaylistResponse>(
+        { apiService.addSongBody1(req) },
+        { apiService.addSongBody2(req) },
+        { apiService.addSongBody3(req) },
+        { apiService.addSongBody4(req) },
+        { apiService.addSongBody5(req) },
+        { apiService.addSongBody6(req) },
+        { apiService.addSongPath1(playlistId, req) },
+        { apiService.addSongPath2(playlistId, req) },
+        { apiService.addSongPath3(playlistId, req) },
+        { apiService.addSongPath4(playlistId, req) },
+        { apiService.addSongPath5(playlistId, req) },
+        { apiService.addSongPath6(playlistId, req) },
+        { apiService.addSongPut1(playlistId, req) },
+        { apiService.addSongPut2(playlistId, req) },
+        { apiService.addSongPut3(req) },
+        { apiService.addSongQuery1(playlistId, songId) },
+        { apiService.addSongQuery2(playlistId, songId) }
+    )
+
+    var lastException: Exception? = null
+    for (candidate in candidates) {
+        try {
+            return candidate()
+        } catch (e: HttpException) {
+            lastException = e
+            if (e.code() != 404 && e.code() != 400 && e.code() != 405) {
+                throw e
+            }
+        } catch (e: Exception) {
+            lastException = e
+        }
     }
-    try {
-        return apiService.addSongToPlaylistSingle(req)
-    } catch (e: HttpException) {
-        if (e.code() != 404) throw e
-    }
-    try {
-        return apiService.addSongToPlaylistPath(playlistId, req)
-    } catch (e: HttpException) {
-        if (e.code() != 404) throw e
-    }
-    return apiService.addSongToPlaylistPathSingle(playlistId, req)
+    throw lastException ?: Exception("No se pudo añadir la canción a la playlist")
 }
