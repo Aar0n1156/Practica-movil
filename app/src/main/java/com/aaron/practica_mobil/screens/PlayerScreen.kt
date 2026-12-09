@@ -268,7 +268,7 @@ fun PlayerScreen(
                         colors = IconButtonDefaults.filledIconButtonColors(containerColor = Color.Transparent)
                     ) {
                         Image(
-                            painter = painterResource(id = if (isPlaying) R.drawable.stop else R.drawable.play),
+                            painter = painterResource(id = if (isPlaying) R.drawable.pause else R.drawable.play),
                             contentDescription = if (isPlaying) "Pausar" else "Reproducir",
                             modifier = Modifier.fillMaxSize(),
                             contentScale = ContentScale.FillBounds
