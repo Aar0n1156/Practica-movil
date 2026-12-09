@@ -91,18 +91,26 @@ fun SignUpScreen(
         ) {
             Text(
                 text = "Crea tu cuenta",
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold
+                fontSize = 22.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color.Black
+            )
+
+            val fieldColors = TextFieldDefaults.colors(
+                focusedContainerColor = Color.Transparent,
+                unfocusedContainerColor = Color.Transparent,
+                focusedTextColor = Color.White,
+                unfocusedTextColor = Color.White,
+                focusedLabelColor = Color(0xFF75BEFF),
+                unfocusedLabelColor = Color.White.copy(alpha = 0.8f),
+                cursorColor = Color.White
             )
 
             TextField(
                 value = nombre,
                 onValueChange = { nombre = it },
                 label = { Text("Nombre") },
-                colors = TextFieldDefaults.colors(
-                    focusedContainerColor = Color.Transparent,
-                    unfocusedContainerColor = Color.Transparent
-                ),
+                colors = fieldColors,
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Text
                 )
@@ -119,13 +127,10 @@ fun SignUpScreen(
                 isError = mailError,
                 supportingText = {
                     if (mailError) {
-                        Text("Ingresa un correo válido")
+                        Text("Ingresa un correo válido", color = Color(0xFFFF6B6B))
                     }
                 },
-                colors = TextFieldDefaults.colors(
-                    focusedContainerColor = Color.Transparent,
-                    unfocusedContainerColor = Color.Transparent
-                ),
+                colors = fieldColors,
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Email
                 )
@@ -139,10 +144,7 @@ fun SignUpScreen(
                     }
                 },
                 label = { Text("Telefono") },
-                colors = TextFieldDefaults.colors(
-                    focusedContainerColor = Color.Transparent,
-                    unfocusedContainerColor = Color.Transparent
-                ),
+                colors = fieldColors,
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Number
                 )
@@ -156,13 +158,10 @@ fun SignUpScreen(
                 isError = pass.isNotEmpty() && !passValida,
                 supportingText = {
                     if (pass.isNotEmpty() && !passValida) {
-                        Text("Mínimo 8 caracteres")
+                        Text("Mínimo 8 caracteres", color = Color(0xFFFF6B6B))
                     }
                 },
-                colors = TextFieldDefaults.colors(
-                    focusedContainerColor = Color.Transparent,
-                    unfocusedContainerColor = Color.Transparent
-                ),
+                colors = fieldColors,
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Password
                 )
@@ -176,13 +175,10 @@ fun SignUpScreen(
                 isError = passConfError,
                 supportingText = {
                     if (passConfError) {
-                        Text("Las contraseñas no conciden")
+                        Text("Las contraseñas no conciden", color = Color(0xFFFF6B6B))
                     }
                 },
-                colors = TextFieldDefaults.colors(
-                    focusedContainerColor = Color.Transparent,
-                    unfocusedContainerColor = Color.Transparent
-                ),
+                colors = fieldColors,
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Password
                 )
@@ -284,7 +280,7 @@ fun SignUpScreen(
             errorMessage?.let { msg ->
                 Text(
                     text = msg,
-                    color = Color(0xFFC62828),
+                    color = Color(0xFFFF6B6B),
                     fontSize = 13.sp,
                     modifier = Modifier.padding(top = 8.dp)
                 )

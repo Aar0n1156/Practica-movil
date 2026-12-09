@@ -162,7 +162,12 @@ fun LoginScreen(
                 },
                 colors = TextFieldDefaults.colors(
                     focusedContainerColor = Color.Transparent,
-                    unfocusedContainerColor = Color.Transparent
+                    unfocusedContainerColor = Color.Transparent,
+                    focusedTextColor = Color.White,
+                    unfocusedTextColor = Color.White,
+                    focusedLabelColor = Color(0xFF75BEFF),
+                    unfocusedLabelColor = Color.White.copy(alpha = 0.8f),
+                    cursorColor = Color.White
                 ),
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Email
@@ -177,12 +182,17 @@ fun LoginScreen(
                 isError = pass.isNotEmpty() && !passValida,
                 supportingText = {
                     if (pass.isNotEmpty() && !passValida) {
-                        Text("Mínimo 8 caracteres")
+                        Text("Mínimo 8 caracteres", color = Color(0xFFFF6B6B))
                     }
                 },
                 colors = TextFieldDefaults.colors(
                     focusedContainerColor = Color.Transparent,
-                    unfocusedContainerColor = Color.Transparent
+                    unfocusedContainerColor = Color.Transparent,
+                    focusedTextColor = Color.White,
+                    unfocusedTextColor = Color.White,
+                    focusedLabelColor = Color(0xFF75BEFF),
+                    unfocusedLabelColor = Color.White.copy(alpha = 0.8f),
+                    cursorColor = Color.White
                 ),
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Password
