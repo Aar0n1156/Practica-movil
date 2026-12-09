@@ -17,6 +17,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.aaron.practica_mobil.data.model.Song
+import com.aaron.practica_mobil.data.model.parseDurationToSeconds
 import com.aaron.practica_mobil.data.remote.RetrofitClient.apiService
 import com.aaron.practica_mobil.data.remote.UsuarioDto
 import com.aaron.practica_mobil.screens.LoginScreen
@@ -47,7 +48,6 @@ fun AppNavigation(
     var currentSong by remember { mutableStateOf<Song?>(null) }
     var currentSongId by remember { mutableStateOf<Int?>(songs.firstOrNull()?.id) }
     var isPlaying by remember { mutableStateOf(false) }
-    var progress by remember { mutableStateOf(0) }
 
     var currentQueue by remember { mutableStateOf<List<Song>>(emptyList()) }
     var currentQueueTitle by remember { mutableStateOf("Todas las canciones") }
@@ -180,10 +180,29 @@ fun AppNavigation(
                 ?: songs.find { it.id == songId }
                 ?: if (currentSong?.id == songId) currentSong else activeQueue.find { it.id == currentSongId }
 
+            var playbackSeconds by remember(songId) { mutableStateOf(0) }
+            val activeSongTotalSeconds = remember(activeSong?.duration) {
+                parseDurationToSeconds(activeSong?.duration)
+            }
+
+            LaunchedEffect(isPlaying, songId) {
+                if (!isPlaying || activeSong == null) return@LaunchedEffect
+                while (isPlaying && playbackSeconds < activeSongTotalSeconds) {
+                    kotlinx.coroutines.delay(1000L)
+                    playbackSeconds = (playbackSeconds + 1).coerceAtMost(activeSongTotalSeconds)
+                }
+            }
+
+            val progressFraction = if (activeSongTotalSeconds > 0) {
+                playbackSeconds.toFloat() / activeSongTotalSeconds.toFloat()
+            } else {
+                0f
+            }
+
             PlayerScreen(
                 song = activeSong,
                 isPlaying = isPlaying,
-                progressFraction = progress / 100f,
+                progressFraction = progressFraction,
                 queue = activeQueue,
                 queueTitle = currentQueueTitle,
                 onBack = { navController.popBackStack() },
@@ -195,6 +214,7 @@ fun AppNavigation(
                             val prev = activeQueue[idx - 1]
                             currentSong = prev
                             currentSongId = prev.id
+                            playbackSeconds = 0
                             navController.navigate("player/${prev.id}") {
                                 popUpTo("player/{songId}") { inclusive = true }
                             }
@@ -208,6 +228,7 @@ fun AppNavigation(
                             val next = activeQueue[idx + 1]
                             currentSong = next
                             currentSongId = next.id
+                            playbackSeconds = 0
                             navController.navigate("player/${next.id}") {
                                 popUpTo("player/{songId}") { inclusive = true }
                             }
@@ -215,11 +236,12 @@ fun AppNavigation(
                     }
                 },
                 onSeek = { fraction ->
-                    progress = (fraction * 100).toInt()
+                    playbackSeconds = (fraction * activeSongTotalSeconds).toInt()
                 },
                 onSelectSongFromQueue = { queueSong: Song ->
                     currentSong = queueSong
                     currentSongId = queueSong.id
+                    playbackSeconds = 0
                     isPlaying = true
                     navController.navigate("player/${queueSong.id}") {
                         popUpTo("player/{songId}") { inclusive = true }

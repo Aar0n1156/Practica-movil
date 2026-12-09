@@ -29,13 +29,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.aaron.practica_mobil.data.model.Song
+import com.aaron.practica_mobil.data.remote.AddSongToPlaylistRequest
 import com.aaron.practica_mobil.data.remote.ApiErrorParser
 import com.aaron.practica_mobil.data.remote.ApiService
 import com.aaron.practica_mobil.data.remote.CreatePlaylistRequest
 import com.aaron.practica_mobil.data.remote.PlaylistItem
-import com.aaron.practica_mobil.data.remote.addSongToPlaylistWithFallback
-import com.aaron.practica_mobil.data.remote.createPlaylistWithFallback
-import com.aaron.practica_mobil.data.remote.getPlaylistsWithFallback
 import kotlinx.coroutines.launch
 
 @Composable
@@ -81,7 +79,7 @@ fun AddToPlaylistDialog(
         isLoading = true
         errorMessage = null
         try {
-            playlists = getPlaylistsWithFallback(idUsuario, apiService)
+            playlists = apiService.getPlaylists()
         } catch (e: Exception) {
             errorMessage = ApiErrorParser.parseError(e, "Error al obtener playlists")
         } finally {
@@ -145,10 +143,12 @@ fun AddToPlaylistDialog(
                                             scope.launch {
                                                 isSaving = true
                                                 try {
-                                                    addSongToPlaylistWithFallback(
-                                                        playlistId = playlist.id_playlist,
-                                                        songId = song.id,
-                                                        apiService = apiService
+                                                    apiService.addSongToPlaylist(
+                                                        playlist.id_playlist,
+                                                        AddSongToPlaylistRequest(
+                                                            id_playlist = playlist.id_playlist,
+                                                            id_cancion = song.id
+                                                        )
                                                     )
                                                     onAddedSuccess(playlist.playlist)
                                                     onDismiss()
@@ -160,7 +160,7 @@ fun AddToPlaylistDialog(
                                             }
                                         }
                                 ) {
-                                    Column(modifier = Modifier.padding(12.dp)) {
+                                    Column(modifier = Modifier.padding(all = 12.dp)) {
                                         Text(text = playlist.playlist, style = MaterialTheme.typography.titleMedium)
                                         Text(text = "Creador: $creadorTexto", style = MaterialTheme.typography.bodySmall)
                                     }
@@ -190,20 +190,21 @@ fun AddToPlaylistDialog(
                             isSaving = true
                             errorMessage = null
                             try {
-                                val created = createPlaylistWithFallback(
+                                val created = apiService.createPlaylist(
                                     CreatePlaylistRequest(
                                         nombre = nombreLimpio,
                                         duracion = "00:00:00",
                                         id_usuario = idUsuario
-                                    ),
-                                    apiService
+                                    )
                                 )
                                 val playlistId = created.id_playlist
                                 if (playlistId > 0) {
-                                    addSongToPlaylistWithFallback(
-                                        playlistId = playlistId,
-                                        songId = song.id,
-                                        apiService = apiService
+                                    apiService.addSongToPlaylist(
+                                        playlistId,
+                                        AddSongToPlaylistRequest(
+                                            id_playlist = playlistId,
+                                            id_cancion = song.id
+                                        )
                                     )
                                 }
                                 onAddedSuccess(nombreLimpio)
