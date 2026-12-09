@@ -151,6 +151,7 @@ fun AppNavigation(
                 idUsuario = idUsuario,
                 apiService = apiService,
                 currentSongId = currentSongId,
+                allSongs = songs,
                 onSongClick = { cancion, playlistSongs, playlistName ->
                     currentQueue = playlistSongs
                     currentQueueTitle = "Playlist: $playlistName"

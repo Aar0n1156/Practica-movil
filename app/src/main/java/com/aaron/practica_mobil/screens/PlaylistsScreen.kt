@@ -23,6 +23,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
 import com.aaron.practica_mobil.R
 import com.aaron.practica_mobil.data.model.Song
 import com.aaron.practica_mobil.data.model.calculateTotalPlaylistDuration
@@ -65,6 +66,25 @@ fun PlaylistsScreen(
     var selectedPlaylist by remember { mutableStateOf<PlaylistItem?>(null) }
     var cancionesPlaylist by remember { mutableStateOf<List<Song>>(emptyList()) }
     var loadingSongs by remember { mutableStateOf(false) }
+
+    val aeroBrush = Brush.verticalGradient(
+        colors = listOf(
+            Color(0xFF75BEFF).copy(alpha = 0.75f),
+            Color(0xFF336EE5).copy(alpha = 0.60f),
+            Color(0xFF143DAF).copy(alpha = 0.70f)
+        )
+    )
+
+    val aeroBorder = BorderStroke(
+        width = 1.dp,
+        brush = Brush.verticalGradient(
+            colors = listOf(
+                Color.White.copy(alpha = 0.9f),
+                Color.White.copy(alpha = 0.3f),
+                Color(0xFF0D256B).copy(alpha = 0.6f)
+            )
+        )
+    )
 
     LaunchedEffect(selectedPlaylist) {
         val actual = selectedPlaylist ?: return@LaunchedEffect
@@ -115,18 +135,21 @@ fun PlaylistsScreen(
 
         Scaffold(
             containerColor = Color.Transparent,
-            topBar = {
-                TopAppBar(
-                    colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
-                    title = { Text("Mis Playlists") }
-                )
-            },
+            modifier = Modifier.fillMaxSize(),
             floatingActionButton = {
                 FloatingActionButton(
                     onClick = { showCreateDialog = true },
-                    containerColor = MaterialTheme.colorScheme.primary
+                    containerColor = Color.Transparent,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(16.dp))
+                        .border(aeroBorder, RoundedCornerShape(16.dp))
+                        .background(aeroBrush)
                 ) {
-                    Icon(Icons.Default.Add, contentDescription = "Crear playlist")
+                    Icon(
+                        Icons.Default.Add,
+                        contentDescription = "Crear playlist",
+                        tint = Color.White
+                    )
                 }
             }
         ) { padding ->
@@ -213,23 +236,6 @@ fun PlaylistsScreen(
                             val creadorTexto = playlist.creador?.takeIf { it != "null" && it.isNotBlank() }
                                 ?: "Usuario ${playlist.id_usuario}"
 
-                            val aeroBrush = Brush.verticalGradient(
-                                colors = listOf(
-                                    Color(0xFF75BEFF).copy(alpha = 0.75f),
-                                    Color(0xFF336EE5).copy(alpha = 0.60f),
-                                    Color(0xFF143DAF).copy(alpha = 0.70f)
-                                )
-                            )
-                            val aeroBorder = BorderStroke(
-                                width = 1.dp,
-                                brush = Brush.verticalGradient(
-                                    colors = listOf(
-                                        Color.White.copy(alpha = 0.9f),
-                                        Color.White.copy(alpha = 0.3f),
-                                        Color(0xFF0D256B).copy(alpha = 0.6f)
-                                    )
-                                )
-                            )
                             Card(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -270,63 +276,123 @@ fun PlaylistsScreen(
             }
 
             if (showCreateDialog) {
-                AlertDialog(
-                    onDismissRequest = { showCreateDialog = false },
-                    title = { Text("Nueva playlist") },
-                    text = {
-                        OutlinedTextField(
-                            value = nombreNuevaPlaylist,
-                            onValueChange = { nombreNuevaPlaylist = it },
-                            label = { Text("Nombre de la playlist") },
-                            singleLine = true
-                        )
-                    },
-                    confirmButton = {
-                        Box(
-                            contentAlignment = Alignment.Center,
-                            modifier = Modifier
-                                .width(110.dp)
-                                .height(40.dp)
-                                .clickable {
-                                    val nombreLimpio = nombreNuevaPlaylist.trim()
-                                    if (nombreLimpio.isNotEmpty()) {
-                                        scope.launch {
-                                            isLoading = true
-                                            errorMessage = null
-                                            try {
-                                                apiService.createPlaylist(
-                                                    CreatePlaylistRequest(
-                                                        id_usuario = idUsuario,
-                                                        duracion = "00:00:00",
-                                                        nombre = nombreLimpio
-                                                    )
-                                                )
-                                                nombreNuevaPlaylist = ""
-                                                showCreateDialog = false
-                                                cargarPlaylists()
-                                            } catch (e: Exception) {
-                                                isLoading = false
-                                                errorMessage = ApiErrorParser.parseError(e, "Error al crear playlist")
+                Dialog(onDismissRequest = { showCreateDialog = false }) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(20.dp))
+                            .border(aeroBorder, RoundedCornerShape(20.dp))
+                            .background(aeroBrush)
+                            .padding(24.dp)
+                    ) {
+                        Column(
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                text = "Nueva playlist",
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = Color.White
+                            )
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text(
+                                text = "Introduce el nombre de tu nueva playlist:",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = Color.White.copy(alpha = 0.85f)
+                            )
+                            Spacer(modifier = Modifier.height(16.dp))
+
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .border(aeroBorder, RoundedCornerShape(12.dp))
+                                    .background(aeroBrush)
+                            ) {
+                                TextField(
+                                    value = nombreNuevaPlaylist,
+                                    onValueChange = { nombreNuevaPlaylist = it },
+                                    label = { Text("Nombre de la playlist", color = Color.White.copy(alpha = 0.8f)) },
+                                    singleLine = true,
+                                    colors = TextFieldDefaults.colors(
+                                        focusedContainerColor = Color.Transparent,
+                                        unfocusedContainerColor = Color.Transparent,
+                                        disabledContainerColor = Color.Transparent,
+                                        errorContainerColor = Color.Transparent,
+                                        focusedTextColor = Color.White,
+                                        unfocusedTextColor = Color.White,
+                                        focusedLabelColor = Color(0xFF75BEFF),
+                                        unfocusedLabelColor = Color.White.copy(alpha = 0.8f),
+                                        cursorColor = Color.White,
+                                        focusedIndicatorColor = Color.Transparent,
+                                        unfocusedIndicatorColor = Color.Transparent
+                                    ),
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                            }
+
+                            errorMessage?.let { msg ->
+                                Text(
+                                    text = msg,
+                                    color = Color(0xFFFF6B6B),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    modifier = Modifier.padding(top = 8.dp)
+                                )
+                            }
+
+                            Spacer(modifier = Modifier.height(20.dp))
+
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.End,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                TextButton(onClick = { showCreateDialog = false }) {
+                                    Text("Cancelar", color = Color.White.copy(alpha = 0.85f))
+                                }
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Box(
+                                    contentAlignment = Alignment.Center,
+                                    modifier = Modifier
+                                        .width(110.dp)
+                                        .height(40.dp)
+                                        .clickable {
+                                            val nombreLimpio = nombreNuevaPlaylist.trim()
+                                            if (nombreLimpio.isNotEmpty()) {
+                                                scope.launch {
+                                                    isLoading = true
+                                                    errorMessage = null
+                                                    try {
+                                                        apiService.createPlaylist(
+                                                            CreatePlaylistRequest(
+                                                                id_usuario = idUsuario,
+                                                                duracion = "00:00:00",
+                                                                nombre = nombreLimpio
+                                                            )
+                                                        )
+                                                        nombreNuevaPlaylist = ""
+                                                        showCreateDialog = false
+                                                        cargarPlaylists()
+                                                    } catch (e: Exception) {
+                                                        isLoading = false
+                                                        errorMessage = ApiErrorParser.parseError(e, "Error al crear playlist")
+                                                    }
+                                                }
                                             }
                                         }
-                                    }
+                                ) {
+                                    Image(
+                                        painter = painterResource(id = R.drawable.littlebutton),
+                                        contentDescription = null,
+                                        modifier = Modifier.fillMaxSize(),
+                                        contentScale = ContentScale.FillBounds
+                                    )
+                                    Text("Crear", fontWeight = FontWeight.Bold, color = Color.Black)
                                 }
-                        ) {
-                            Image(
-                                painter = painterResource(id = R.drawable.littlebutton),
-                                contentDescription = null,
-                                modifier = Modifier.fillMaxSize(),
-                                contentScale = ContentScale.FillBounds
-                            )
-                            Text("Crear", fontWeight = FontWeight.Bold, color = Color.Black)
-                        }
-                    },
-                    dismissButton = {
-                        TextButton(onClick = { showCreateDialog = false }) {
-                            Text("Cancelar", color = Color.Black)
+                            }
                         }
                     }
-                )
+                }
             }
         }
     }
